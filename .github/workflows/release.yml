@@ -1,0 +1,24 @@
+name: Publish upgrade package
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" "packages/$TAG"/*.tar.gz "packages/$TAG"/*.sha256 \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Grok Code Web $TAG" \
+            --notes "Binary upgrade package $TAG."
